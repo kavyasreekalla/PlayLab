@@ -47,6 +47,7 @@ npm install
 
 Create a `.env` file:
 OPENROUTER_API_KEY=your-key-here
+
 Then start the server:
 ```bash
 node server.js
@@ -58,7 +59,7 @@ Open `http://localhost:3000` in your browser.
 
 ## 👩‍💻 About
 
-Built by **Kavya**, a 2nd year B.Tech student, as a hands-on project to learn web development from scratch — HTML structure, CSS styling, JavaScript interactivity, backend servers, API integration, and cloud deployment. All in 2 days.
+Built by **Kavya**, a 2nd year B.Tech student, as a hands-on project to learn web development from scratch — HTML structure, CSS styling, JavaScript interactivity, backend servers, API integration, and cloud deployment. 
 
 ---
 
