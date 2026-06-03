@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rock Paper Scissors | PlayLab</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: #0a0a0a; color: white; font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; min-height: 100vh; }
+    h1 { font-size: 40px; color: #00e5ff; margin-bottom: 10px; }
+    p.subtitle { color: #888; margin-bottom: 40px; }
+
+    .scoreboard { display: flex; justify-content: center; gap: 30px; margin-bottom: 40px; }
+    .score-box { background: #111; border: 1px solid #222; border-radius: 10px; padding: 15px 25px; }
+    .score-box p { color: #888; font-size: 12px; margin-bottom: 5px; }
+    .score-box span { font-size: 28px; font-weight: bold; color: #00e5ff; }
+
+    .choices { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
+
+    .choice {
+      background: #111;
+      border: 2px solid #222;
+      border-radius: 12px;
+      padding: 20px;
+      width: 150px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .choice:hover { border-color: #00e5ff; transform: translateY(-5px); box-shadow: 0 0 20px rgba(0,229,255,0.15); }
+    .choice p { color: #888; font-size: 14px; }
+
+    .choice svg { transition: transform 0.2s; }
+    .choice:hover svg { transform: scale(1.1); }
+
+    #battle {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .battle-side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .battle-label { font-size: 13px; color: #888; letter-spacing: 0.1em; text-transform: uppercase; }
+    .battle-svg { background: #111; border: 2px solid #333; border-radius: 12px; padding: 20px; }
+    .battle-vs { font-size: 28px; font-weight: bold; color: #333; }
+
+    #result { font-size: 32px; font-weight: bold; color: #00e5ff; margin-bottom: 20px; min-height: 40px; }
+
+    .btn { display: inline-block; padding: 12px 30px; background: #00e5ff; color: #000; border-radius: 8px; border: none; font-weight: bold; font-size: 15px; cursor: pointer; margin: 5px; transition: background 0.2s; }
+    .btn:hover { background: #00b8cc; }
+    .btn-outline { background: transparent; border: 2px solid #00e5ff; color: #00e5ff; }
+    .btn-outline:hover { background: #00e5ff; color: #000; }
+
+    a.back { display: inline-block; margin-top: 30px; color: #888; text-decoration: none; font-size: 14px; }
+    a.back:hover { color: #00e5ff; }
+  </style>
+</head>
+<body>
+
+  <h1>🪨 Rock Paper Scissors</h1>
+  <p class="subtitle">Make your choice!</p>
+
+  <div class="scoreboard">
+    <div class="score-box"><p>Wins</p><span id="wins">0</span></div>
+    <div class="score-box"><p>Losses</p><span id="losses">0</span></div>
+    <div class="score-box"><p>Ties</p><span id="ties">0</span></div>
+  </div>
+
+  <div class="choices">
+    <div class="choice" onclick="play('rock')">
+      <!-- ROCK: closed fist -->
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Palm -->
+        <rect x="20" y="40" width="40" height="28" rx="10" fill="#00e5ff" opacity="0.9"/>
+        <!-- Fingers curled -->
+        <rect x="22" y="28" width="10" height="20" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="34" y="24" width="10" height="22" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="46" y="26" width="10" height="20" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="22" y="40" width="34" height="8" rx="3" fill="#00b8cc" opacity="0.5"/>
+        <!-- Thumb -->
+        <rect x="12" y="44" width="12" height="8" rx="4" fill="#00e5ff" opacity="0.9"/>
+      </svg>
+      <p>Rock</p>
+    </div>
+
+    <div class="choice" onclick="play('paper')">
+      <!-- PAPER: open flat hand -->
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Palm -->
+        <rect x="22" y="45" width="36" height="22" rx="10" fill="#00e5ff" opacity="0.9"/>
+        <!-- Fingers -->
+        <rect x="24" y="18" width="9" height="32" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="35" y="14" width="9" height="34" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="46" y="17" width="9" height="32" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <!-- Thumb -->
+        <rect x="12" y="42" width="14" height="9" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <!-- Pinky -->
+        <rect x="57" y="22" width="8" height="26" rx="4" fill="#00e5ff" opacity="0.9"/>
+      </svg>
+      <p>Paper</p>
+    </div>
+
+    <div class="choice" onclick="play('scissors')">
+      <!-- SCISSORS: two fingers out -->
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Palm -->
+        <rect x="20" y="45" width="38" height="22" rx="10" fill="#00e5ff" opacity="0.9"/>
+        <!-- Index finger -->
+        <rect x="24" y="14" width="10" height="34" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <!-- Middle finger -->
+        <rect x="36" y="12" width="10" height="35" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <!-- Ring finger curled -->
+        <rect x="48" y="32" width="9" height="20" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <!-- Pinky curled -->
+        <rect x="57" y="35" width="8" height="17" rx="4" fill="#00e5ff" opacity="0.9"/>
+        <!-- Thumb -->
+        <rect x="11" y="44" width="13" height="9" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+      </svg>
+      <p>Scissors</p>
+    </div>
+  </div>
+
+  <div id="battle">
+    <div class="battle-side">
+      <div class="battle-label">You</div>
+      <div class="battle-svg" id="player-svg"></div>
+    </div>
+    <div class="battle-vs">VS</div>
+    <div class="battle-side">
+      <div class="battle-label">Computer</div>
+      <div class="battle-svg" id="computer-svg"></div>
+    </div>
+  </div>
+
+  <div id="result"></div>
+  <a class="back" href="index.html">← Back to PlayLab</a>
+
+  <script>
+    let wins = 0, losses = 0, ties = 0;
+
+    const svgs = {
+      rock: `<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="40" width="40" height="28" rx="10" fill="#00e5ff" opacity="0.9"/>
+        <rect x="22" y="28" width="10" height="20" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="34" y="24" width="10" height="22" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="46" y="26" width="10" height="20" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="22" y="40" width="34" height="8" rx="3" fill="#00b8cc" opacity="0.5"/>
+        <rect x="12" y="44" width="12" height="8" rx="4" fill="#00e5ff" opacity="0.9"/>
+      </svg>`,
+      paper: `<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="22" y="45" width="36" height="22" rx="10" fill="#00e5ff" opacity="0.9"/>
+        <rect x="24" y="18" width="9" height="32" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="35" y="14" width="9" height="34" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="46" y="17" width="9" height="32" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="12" y="42" width="14" height="9" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="57" y="22" width="8" height="26" rx="4" fill="#00e5ff" opacity="0.9"/>
+      </svg>`,
+      scissors: `<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="45" width="38" height="22" rx="10" fill="#00e5ff" opacity="0.9"/>
+        <rect x="24" y="14" width="10" height="34" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="36" y="12" width="10" height="35" rx="5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="48" y="32" width="9" height="20" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+        <rect x="57" y="35" width="8" height="17" rx="4" fill="#00e5ff" opacity="0.9"/>
+        <rect x="11" y="44" width="13" height="9" rx="4.5" fill="#00e5ff" opacity="0.9"/>
+      </svg>`
+    };
+
+    function play(playerChoice) {
+      const options = ['rock', 'paper', 'scissors'];
+      const computerChoice = options[Math.floor(Math.random() * 3)];
+
+      let outcome = '';
+      if (playerChoice === computerChoice) {
+        outcome = "It's a tie! 🤝"; ties++;
+      } else if (
+        (playerChoice === 'rock' && computerChoice === 'scissors') ||
+        (playerChoice === 'paper' && computerChoice === 'rock') ||
+        (playerChoice === 'scissors' && computerChoice === 'paper')
+      ) {
+        outcome = "You Win! 🎉"; wins++;
+      } else {
+        outcome = "You Lose! 💀"; losses++;
+      }
+
+      document.getElementById('player-svg').innerHTML = svgs[playerChoice] + `<p style="color:#00e5ff; font-size:14px; margin-top:8px; text-align:center; text-transform:capitalize;">${playerChoice}</p>`;
+      document.getElementById('computer-svg').innerHTML = svgs[computerChoice] + `<p style="color:#00e5ff; font-size:14px; margin-top:8px; text-align:center; text-transform:capitalize;">${computerChoice}</p>`;
+      document.getElementById('battle').style.display = 'flex';
+      document.getElementById('result').textContent = outcome;
+
+      document.getElementById('wins').textContent = wins;
+      document.getElementById('losses').textContent = losses;
+      document.getElementById('ties').textContent = ties;
+    }
+  </script>
+
+</body>
+</html>

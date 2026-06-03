@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PlayLab</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: #0a0a0a; color: white; font-family: Arial, sans-serif; }
+
+    header { text-align: center; padding: 60px 20px 20px; }
+    header h1 { font-size: 60px; color: #00e5ff; letter-spacing: 4px; }
+    header p { color: #888; margin-top: 10px; font-size: 16px; }
+
+    .games {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      padding: 60px 20px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 12px;
+      padding: 30px;
+      width: 280px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .card:hover { transform: translateY(-8px); border-color: #00e5ff; }
+    .card .emoji { font-size: 50px; margin-bottom: 15px; }
+    .card h2 { font-size: 20px; margin-bottom: 10px; color: white; }
+    .card p { color: #888; font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+
+    .card a {
+      display: inline-block;
+      padding: 10px 28px;
+      background: #00e5ff;
+      color: #000;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .card a:hover { background: #00b8cc; }
+
+    footer { text-align: center; padding: 30px; color: #333; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎮 PlayLab</h1>
+    <p>Pick a game and start playing!</p>
+  </header>
+
+  <div class="games">
+    <div class="card">
+      <div class="emoji">🪨</div>
+      <h2>Rock Paper Scissors</h2>
+      <p>Challenge the computer in the classic hand game. Can you outsmart it?</p>
+      <a href="rps.html">Play Now</a>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🦋</div>
+      <h2>Decision Dominoes</h2>
+      <p>Make one choice and watch the chain reaction unfold. Reach your goal!</p>
+      <a href="dominoes.html">Play Now</a>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🧠</div>
+      <h2>Guess What?</h2>
+      <p>Think of anything. AI asks yes/no questions and tries to guess what it is!</p>
+      <a href="guess.html">Play Now</a>
+    </div>
+
+    <div class="card">
+      <div class="emoji">✅</div>
+      <h2>Fact or Fiction</h2>
+      <p>Can you tell what's real from what's made up? Test your knowledge!</p>
+      <a href="fact.html">Play Now</a>
+    </div>
+  </div>
+
+  <footer>🎮 PlayLab — Built with HTML, CSS & JavaScript</footer>
+
+</body>
+</html>

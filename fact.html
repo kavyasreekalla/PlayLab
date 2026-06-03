@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fact or Fiction | PlayLab</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: #0a0a0a; color: white; font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; min-height: 100vh; }
+    h1 { font-size: 40px; color: #00e5ff; margin-bottom: 10px; }
+    p.subtitle { color: #888; margin-bottom: 30px; }
+
+    #start-screen p { color: #888; margin-bottom: 20px; }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 30px;
+      background: #00e5ff;
+      color: #000;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      margin: 5px;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #00b8cc; }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #00e5ff;
+      color: #00e5ff;
+    }
+    .btn-outline:hover { background: #00e5ff; color: #000; }
+
+    #game-screen { display: none; max-width: 600px; margin: 0 auto; }
+
+    .scoreboard {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .score-box {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 10px;
+      padding: 12px 24px;
+    }
+    .score-box p { color: #888; font-size: 12px; margin-bottom: 4px; }
+    .score-box span { font-size: 24px; font-weight: bold; color: #00e5ff; }
+
+    #statement-box {
+      background: #111;
+      border: 2px solid #222;
+      border-radius: 12px;
+      padding: 30px;
+      font-size: 20px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .answer-btns {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .answer-btn {
+      padding: 16px 40px;
+      border-radius: 10px;
+      border: 2px solid #333;
+      background: #111;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 140px;
+    }
+    .answer-btn:hover { transform: translateY(-3px); }
+    .answer-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .answer-btn.fact:hover { border-color: #44cc44; }
+    .answer-btn.fiction:hover { border-color: #ff4444; }
+
+    #result-box {
+      background: #111;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    #result-box.correct { border: 2px solid #44cc44; }
+    #result-box.wrong { border: 2px solid #ff4444; }
+    #result-title { font-size: 22px; font-weight: bold; margin-bottom: 10px; }
+    #result-title.correct { color: #44cc44; }
+    #result-title.wrong { color: #ff4444; }
+    #result-explanation { color: #888; font-size: 14px; line-height: 1.6; }
+
+    #loading { color: #00e5ff; font-size: 14px; margin: 10px 0; min-height: 20px; }
+
+    .round-counter { color: #555; font-size: 13px; margin-bottom: 20px; }
+    .round-counter span { color: #00e5ff; }
+
+    #mode-select { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .mode-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 2px solid #333;
+      background: #111;
+      color: #888;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .mode-btn:hover { border-color: #00e5ff; color: #00e5ff; }
+    .mode-btn.active { border-color: #00e5ff; color: #00e5ff; background: rgba(0,229,255,0.1); }
+
+    #end-screen { display: none; }
+    #final-score { font-size: 60px; font-weight: bold; color: #00e5ff; margin: 20px 0; }
+    #final-message { color: #888; margin-bottom: 20px; font-size: 16px; }
+
+    a.back { display: inline-block; margin-top: 20px; color: #888; text-decoration: none; font-size: 14px; }
+    a.back:hover { color: #00e5ff; }
+  </style>
+</head>
+<body>
+
+  <h1>✅ Fact or Fiction</h1>
+  <p class="subtitle">Can you tell what's real from what's made up?</p>
+
+  <div id="start-screen">
+    <p>Read each statement and decide — is it a Fact or Fiction?</p>
+    <br>
+    <p style="color:#888; font-size:14px; margin-bottom:15px;">Choose your mode:</p>
+    <div id="mode-select">
+      <div class="mode-btn active" onclick="selectMode(10, this)">10 Rounds</div>
+      <div class="mode-btn" onclick="selectMode(20, this)">20 Rounds</div>
+      <div class="mode-btn" onclick="selectMode(0, this)">♾️ Endless</div>
+    </div>
+    <br>
+    <button class="btn" onclick="startGame()">Start Game</button>
+  </div>
+
+  <div id="game-screen">
+    <div class="scoreboard">
+      <div class="score-box">
+        <p>Score</p>
+        <span id="score">0</span>
+      </div>
+      <div class="score-box">
+        <p>Round</p>
+        <span id="round-display">1</span>
+      </div>
+      <div class="score-box">
+        <p>Streak</p>
+        <span id="streak">0</span>
+      </div>
+    </div>
+
+    <div class="round-counter" id="round-counter">Round <span id="round-num">1</span> of <span id="total-rounds">10</span></div>
+    <div id="statement-box">...</div>
+    <div id="loading"></div>
+
+    <div class="answer-btns">
+      <button class="answer-btn fact" onclick="answer('fact')">✅ Fact</button>
+      <button class="answer-btn fiction" onclick="answer('fiction')">❌ Fiction</button>
+    </div>
+
+    <div id="result-box">
+      <div id="result-title"></div>
+      <div id="result-explanation"></div>
+      <br>
+      <button class="btn" onclick="nextRound()">Next →</button>
+    </div>
+  </div>
+
+  <div id="end-screen">
+    <h2 style="color:#00e5ff; margin-bottom:10px;">Game Over!</h2>
+    <div id="final-score"></div>
+    <div id="final-message"></div>
+    <button class="btn" onclick="startGame()">Play Again</button>
+    <a href="index.html"><button class="btn btn-outline">Back to PlayLab</button></a>
+  </div>
+
+  <a class="back" href="index.html">← Back to PlayLab</a>
+
+  <script>
+    let score = 0;
+    let round = 0;
+    let streak = 0;
+    let totalRounds = 10;
+    let currentAnswer = '';
+    let usedStatements = [];
+
+    function selectMode(rounds, el) {
+      totalRounds = rounds;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    async function callAI(prompt) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+          const response = await fetch("/api/ai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messages: [{ role: "user", content: prompt }],
+              temperature: 0.9
+            })
+          });
+          const data = await response.json();
+          if (!data.choices) continue;
+          const text = data.choices[0].message.content;
+          const match = text.match(/\{[\s\S]*\}/);
+          return match ? match[0] : text;
+        } catch (err) {
+          continue;
+        }
+      }
+      throw new Error("API failed");
+    }
+
+    async function startGame() {
+      score = 0;
+      round = 0;
+      streak = 0;
+      usedStatements = [];
+      currentAnswer = '';
+
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('end-screen').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'block';
+      document.getElementById('result-box').style.display = 'none';
+
+      if (totalRounds === 0) {
+        document.getElementById('round-counter').style.display = 'none';
+      } else {
+        document.getElementById('total-rounds').textContent = totalRounds;
+      }
+
+      updateScoreboard();
+      await loadStatement();
+    }
+
+    async function loadStatement() {
+      round++;
+      document.getElementById('round-num').textContent = round;
+      document.getElementById('statement-box').textContent = '...';
+      document.getElementById('loading').textContent = '🤔 Loading statement...';
+      document.getElementById('result-box').style.display = 'none';
+      setAnswerBtns(false);
+
+      try {
+        const text = await callAI(`Generate a unique and interesting fact or fiction statement for a trivia game.
+Already used: ${usedStatements.slice(-5).join(', ')}
+
+Rules:
+- Make it genuinely interesting and surprising
+- Mix topics: science, history, animals, food, space, culture
+- Don't repeat topics from recently used statements
+- The explanation should be educational and fun
+
+Reply ONLY with this JSON:
+{"statement": "Honey never spoils.", "isFactt": true, "explanation": "Archaeologists have found 3000-year-old honey in Egyptian tombs that was still edible!"}`);
+
+        const parsed = JSON.parse(text);
+        currentAnswer = parsed.isFactt ? 'fact' : 'fiction';
+        usedStatements.push(parsed.statement);
+
+        document.getElementById('loading').textContent = '';
+        document.getElementById('statement-box').textContent = parsed.statement;
+        setAnswerBtns(true);
+
+        // store explanation for later
+        window.currentExplanation = parsed.explanation;
+        window.currentIsFactt = parsed.isFactt;
+
+      } catch (err) {
+        document.getElementById('loading').textContent = '❌ Something went wrong. Try again!';
+        console.error(err);
+      }
+    }
+
+    function answer(choice) {
+      setAnswerBtns(false);
+      const correct = choice === currentAnswer;
+
+      if (correct) {
+        score++;
+        streak++;
+      } else {
+        streak = 0;
+      }
+
+      updateScoreboard();
+
+      const resultBox = document.getElementById('result-box');
+      const resultTitle = document.getElementById('result-title');
+      const resultExp = document.getElementById('result-explanation');
+
+      resultBox.style.display = 'block';
+      resultBox.className = correct ? 'correct' : 'wrong';
+      resultTitle.className = correct ? 'correct' : 'wrong';
+
+      if (correct) {
+        resultTitle.textContent = '🎉 Correct!';
+      } else {
+        resultTitle.textContent = `❌ Wrong! It was a ${currentAnswer === 'fact' ? 'Fact ✅' : 'Fiction ❌'}`;
+      }
+
+      resultExp.textContent = window.currentExplanation;
+    }
+
+    function nextRound() {
+      if (totalRounds > 0 && round >= totalRounds) {
+        showEndScreen();
+        return;
+      }
+      loadStatement();
+    }
+
+    function showEndScreen() {
+      document.getElementById('game-screen').style.display = 'none';
+      document.getElementById('end-screen').style.display = 'block';
+      document.getElementById('final-score').textContent = `${score}/${totalRounds}`;
+
+      let message = '';
+      const percent = score / totalRounds;
+      if (percent === 1) message = "Perfect score! You're a genius! 🧠";
+      else if (percent >= 0.8) message = "Excellent! You really know your facts! 🌟";
+      else if (percent >= 0.6) message = "Good job! Keep learning! 💪";
+      else if (percent >= 0.4) message = "Not bad, but there's room to improve! 📚";
+      else message = "Keep practicing, you'll get better! 🎯";
+
+      document.getElementById('final-message').textContent = message;
+    }
+
+    function updateScoreboard() {
+      document.getElementById('score').textContent = score;
+      document.getElementById('round-display').textContent = round;
+      document.getElementById('streak').textContent = streak;
+    }
+
+    function setAnswerBtns(enabled) {
+      document.querySelectorAll('.answer-btn').forEach(b => b.disabled = !enabled);
+    }
+  </script>
+
+</body>
+</html>

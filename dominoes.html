@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Decision Dominoes | PlayLab</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: #0a0a0a; color: white; font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; min-height: 100vh; }
+    h1 { font-size: 40px; color: #00e5ff; margin-bottom: 10px; }
+    p.subtitle { color: #888; margin-bottom: 30px; }
+    #goal-box { background: #111; border: 2px solid #00e5ff; border-radius: 12px; padding: 20px 30px; display: inline-block; margin-bottom: 30px; font-size: 18px; }
+    #goal-box span { color: #00e5ff; font-weight: bold; }
+    .chain { max-width: 600px; margin: 0 auto 30px; text-align: left; }
+    .chain-item { background: #111; border-left: 3px solid #00e5ff; padding: 12px 16px; margin-bottom: 8px; border-radius: 0 8px 8px 0; font-size: 14px; color: #ccc; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    .choices { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; max-width: 700px; margin: 0 auto 30px; }
+    .choice-btn { background: #111; border: 2px solid #333; border-radius: 10px; padding: 15px 20px; color: white; cursor: pointer; font-size: 14px; transition: all 0.2s; max-width: 200px; text-align: center; }
+    .choice-btn:hover { border-color: #00e5ff; transform: translateY(-3px); }
+    .choice-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    #status { font-size: 16px; color: #888; max-width: 600px; margin: 0 auto 20px; min-height: 24px; }
+    #outcome { font-size: 28px; font-weight: bold; margin-bottom: 20px; min-height: 40px; }
+    .btn { display: inline-block; padding: 12px 30px; background: #00e5ff; color: #000; border-radius: 8px; border: none; font-weight: bold; font-size: 15px; cursor: pointer; margin: 5px; transition: background 0.2s; }
+    .btn:hover { background: #00b8cc; }
+    .btn-outline { background: transparent; border: 2px solid #00e5ff; color: #00e5ff; }
+    .btn-outline:hover { background: #00e5ff; color: #000; }
+    a.back { display: inline-block; margin-top: 20px; color: #888; text-decoration: none; font-size: 14px; }
+    a.back:hover { color: #00e5ff; }
+    #loading { color: #00e5ff; font-size: 14px; margin: 10px 0; min-height: 20px; }
+    .step-counter { color: #555; font-size: 13px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+  <h1>🦋 Decision Dominoes</h1>
+  <p class="subtitle">One choice changes everything.</p>
+
+  <div id="start-screen">
+    <p style="color:#888; margin-bottom:20px;">Press start to get your goal and begin the chain reaction!</p>
+    <button class="btn" onclick="startGame()">Start Game</button>
+  </div>
+
+  <div id="game-screen" style="display:none;">
+    <div id="goal-box">🎯 Goal: <span id="goal-text"></span></div>
+    <div class="step-counter" id="step-counter">Step 1</div>
+    <div class="chain" id="chain"></div>
+    <div id="loading"></div>
+    <div id="status"></div>
+    <div id="outcome"></div>
+    <div class="choices" id="choices"></div>
+    <div id="end-btns" style="display:none;">
+      <button class="btn" onclick="startGame()">Play Again</button>
+      <a href="index.html"><button class="btn btn-outline">Back to PlayLab</button></a>
+    </div>
+  </div>
+
+  <a class="back" href="index.html">← Back to PlayLab</a>
+
+  <script>
+    let goal = '';
+    let step = 0;
+    let chainHistory = [];
+
+    async function callAI(prompt) {
+  const response = await fetch("/api/ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.9
+    })
+  });
+  const data = await response.json();
+  if (!data.choices) throw new Error("API failed");
+  const text = data.choices[0].message.content;
+  const match = text.match(/\{[\s\S]*\}/);
+  return match ? match[0] : text;
+}
+
+    async function startGame() {
+      goal = '';
+      step = 0;
+      chainHistory = [];
+
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'block';
+      document.getElementById('chain').innerHTML = '';
+      document.getElementById('outcome').innerHTML = '';
+      document.getElementById('status').innerHTML = '';
+      document.getElementById('end-btns').style.display = 'none';
+      document.getElementById('choices').innerHTML = '';
+      document.getElementById('loading').textContent = '✨ Setting up your scenario...';
+
+      try {
+        const goals = [
+          "Become a world-famous chef",
+          "Start a successful tech startup",
+          "Become a professional athlete",
+          "Travel the world on a budget",
+          "Become a bestselling author",
+          "Win a national election",
+          "Build a successful YouTube channel",
+          "Become a renowned scientist",
+          "Open a thriving restaurant",
+          "Become a celebrated artist",
+          "Build an app that goes viral in a week",
+          "Survive a year with only digital skills income",
+          "Create a meme that gets 1M shares",
+          "Solve a real-world local problem using tech",
+          "Become a recognized AI prompt engineer",
+          "Build a robot or smart device from scratch",
+          "Turn a hobby into a profitable side hustle",
+          "Get featured in a major newspaper or news channel",
+          "Design a product used by thousands daily",
+          "Learn a completely new language in 6 months",
+          "Become a top contributor in an open-source project",
+          "Organize a large community event or meetup",
+          "Build a game that people actually play daily",
+          "Start a micro-business with 0 investment",
+          "Become known as an expert in one niche online",
+          "Create a viral educational video series",
+          "Travel to 5 states and document it",
+          "Win a competitive coding challenge or hackathon",
+          "Build a personal brand from scratch online",
+          "Invent a simple but useful everyday tool"
+        ];
+
+        const randomGoal = goals[Math.floor(Math.random() * goals.length)];
+
+        const text = await callAI(`Generate an opening scenario for this goal: "${randomGoal}"
+Reply ONLY with this JSON, nothing else, no example text:
+{"goal": "${randomGoal}", "scenario": "Write a fresh 1-2 sentence opening situation here."}`);
+
+        const parsed = JSON.parse(text);
+        goal = parsed.goal;
+        document.getElementById('goal-text').textContent = goal;
+        document.getElementById('loading').textContent = '';
+        await getChoices(parsed.scenario);
+
+      } catch (err) {
+        document.getElementById('loading').textContent = '❌ Something went wrong. Try again!';
+        console.error(err);
+      }
+    }
+
+    async function getChoices(situation) {
+      step++;
+      document.getElementById('step-counter').textContent = `Step ${step}`;
+      document.getElementById('choices').innerHTML = '';
+      document.getElementById('loading').textContent = '🤔 Generating your choices...';
+      document.getElementById('status').textContent = situation;
+
+      try {
+        const text = await callAI(`You are a decision game AI. Be creative and never repeat choices.
+Goal: ${goal}
+Current situation: ${situation}
+Step: ${step}
+Previous choices made: ${chainHistory.join(', ')}
+
+Rules:
+- Give 3 completely different choices from previous ones
+- After step 6, you MUST set gameOver to true, result to exactly "success" or "failure", and write ending message in choices[0].consequence
+
+Reply ONLY with this JSON, nothing else:
+{"choices":[{"text":"choice1","consequence":"what happens","progress":"closer"},{"text":"choice2","consequence":"what happens","progress":"further"},{"text":"choice3","consequence":"what happens","progress":"closer"}],"gameOver":false,"result":""}`);
+
+        const parsed = JSON.parse(text);
+        document.getElementById('loading').textContent = '';
+
+        if (parsed.gameOver) {
+          const endMessage = parsed.ending || parsed.message || parsed.choices[0].consequence || "Your journey has ended!";
+          showEnding(endMessage, parsed.result);
+          return;
+        }
+
+        const choicesDiv = document.getElementById('choices');
+        parsed.choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = choice.text;
+          btn.onclick = () => makeChoice(choice);
+          choicesDiv.appendChild(btn);
+        });
+
+      } catch (err) {
+        document.getElementById('loading').textContent = '❌ Something went wrong. Try again!';
+        console.error(err);
+      }
+    }
+
+    async function makeChoice(choice) {
+      document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+      chainHistory.push(choice.text);
+
+      const chainDiv = document.getElementById('chain');
+      const item = document.createElement('div');
+      item.className = 'chain-item';
+      item.textContent = `🁣 ${choice.text} → ${choice.consequence}`;
+      chainDiv.appendChild(item);
+      item.scrollIntoView({ behavior: 'smooth' });
+
+      await getChoices(choice.consequence);
+    }
+
+    function showEnding(message, result) {
+      document.getElementById('choices').innerHTML = '';
+      document.getElementById('status').textContent = '';
+      document.getElementById('loading').textContent = '';
+
+      const isSuccess = result === 'success' || result === 'win' || result === 'won' || result === true;
+
+      if (isSuccess) {
+        document.getElementById('outcome').innerHTML = `🎉 <span style="color:#00e5ff">You reached your goal! ${message}</span>`;
+      } else {
+        document.getElementById('outcome').innerHTML = `💀 <span style="color:#ff4444">Game Over! ${message}</span>`;
+      }
+
+      document.getElementById('end-btns').style.display = 'block';
+    }
+</script>
+</body>
+</html>

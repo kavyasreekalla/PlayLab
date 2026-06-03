@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Guess What? | PlayLab</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: #0a0a0a; color: white; font-family: Arial, sans-serif; text-align: center; padding: 40px 20px; min-height: 100vh; }
+    h1 { font-size: 40px; color: #00e5ff; margin-bottom: 10px; }
+    p.subtitle { color: #888; margin-bottom: 30px; }
+
+    #start-screen p { color: #888; margin-bottom: 20px; }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 30px;
+      background: #00e5ff;
+      color: #000;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      margin: 5px;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #00b8cc; }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #00e5ff;
+      color: #00e5ff;
+    }
+    .btn-outline:hover { background: #00e5ff; color: #000; }
+
+    .btn-red { background: #ff4444; color: white; }
+    .btn-red:hover { background: #cc0000; }
+
+    #game-screen { display: none; }
+
+    #question-box {
+      background: #111;
+      border: 2px solid #222;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 550px;
+      margin: 0 auto 30px;
+      font-size: 20px;
+      line-height: 1.5;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .answer-btns { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+
+    .answer-btn {
+      padding: 14px 30px;
+      border-radius: 10px;
+      border: 2px solid #333;
+      background: #111;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 100px;
+    }
+    .answer-btn:hover { border-color: #00e5ff; transform: translateY(-3px); }
+    .answer-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .history {
+      max-width: 550px;
+      margin: 0 auto 30px;
+      text-align: left;
+    }
+
+    .history-item {
+      background: #111;
+      border-left: 3px solid #333;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .history-item.yes { border-left-color: #44cc44; }
+    .history-item.no { border-left-color: #ff4444; }
+    .history-item.maybe { border-left-color: #ffaa00; }
+
+    #counter {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+    #counter span { color: #00e5ff; }
+
+    #loading { color: #00e5ff; font-size: 14px; margin: 10px 0; min-height: 20px; }
+
+    #outcome-box {
+      background: #111;
+      border: 2px solid #00e5ff;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 500px;
+      margin: 0 auto 20px;
+      display: none;
+    }
+
+    #outcome-box h2 { font-size: 26px; margin-bottom: 10px; }
+    #outcome-box p { color: #888; font-size: 15px; }
+
+    a.back { display: inline-block; margin-top: 20px; color: #888; text-decoration: none; font-size: 14px; }
+    a.back:hover { color: #00e5ff; }
+  </style>
+</head>
+<body>
+
+  <h1>🧠 Guess What?</h1>
+  <p class="subtitle">Think of anything — AI will try to guess it!</p>
+
+  <div id="start-screen">
+    <p>Think of an animal, object, person, place, movie — anything!<br>Don't tell AI. It will ask yes/no questions to figure it out.</p>
+    <br>
+    <button class="btn" onclick="startGame()">I'm Ready!</button>
+  </div>
+
+  <div id="game-screen">
+    <div id="counter">Question <span id="q-num">1</span> of 20</div>
+    <div id="question-box">...</div>
+    <div id="loading"></div>
+    <div class="answer-btns">
+      <button class="answer-btn" onclick="answer('Yes')">✅ Yes</button>
+      <button class="answer-btn" onclick="answer('No')">❌ No</button>
+      <button class="answer-btn" onclick="answer('Maybe')">🤔 Maybe</button>
+    </div>
+    <div class="history" id="history"></div>
+    <div id="outcome-box">
+      <h2 id="outcome-title"></h2>
+      <p id="outcome-text"></p>
+      <br>
+      <button class="btn" onclick="startGame()">Play Again</button>
+      <a href="index.html"><button class="btn btn-outline">Back to PlayLab</button></a>
+    </div>
+  </div>
+
+  <a class="back" href="index.html">← Back to PlayLab</a>
+
+  <script>
+
+    let questionCount = 0;
+    let qaHistory = [];
+
+    async function callAI(prompt) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+      const response = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.8
+        })
+      });
+      const data = await response.json();
+      if (!data.choices) continue;
+      const text = data.choices[0].message.content;
+      const match = text.match(/\{[\s\S]*\}/);
+      return match ? match[0] : text;
+    } catch (err) {
+      continue;
+    }
+  }
+  throw new Error("API failed");
+}
+
+    async function startGame() {
+      questionCount = 0;
+      qaHistory = [];
+
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'block';
+      document.getElementById('history').innerHTML = '';
+      document.getElementById('outcome-box').style.display = 'none';
+      document.getElementById('loading').textContent = '';
+
+      setAnswerBtns(false);
+      await askQuestion();
+    }
+
+    async function askQuestion() {
+      questionCount++;
+      document.getElementById('q-num').textContent = questionCount;
+      document.getElementById('question-box').textContent = '...';
+      document.getElementById('loading').textContent = '🧠 AI is thinking...';
+      setAnswerBtns(true);
+
+      try {
+        const historyText = qaHistory.map(h => `Q: ${h.q} → A: ${h.a}`).join('\n');
+
+        const text = await callAI(`You are playing 20 questions. The user is thinking of something secret.
+Question number: ${questionCount}
+Previous Q&A:
+${historyText || 'None yet'}
+
+Rules:
+- Ask ONE smart yes/no question to narrow down what it is
+- Never repeat a question
+- After question 15, try to make a guess
+- If you're confident you know the answer, make a final guess
+- Reply ONLY with this JSON:
+{"question": "Is it alive?", "isGuess": false, "guess": ""}`);
+
+        const parsed = JSON.parse(text);
+        document.getElementById('loading').textContent = '';
+        setAnswerBtns(false);
+        if (parsed.isGuess || questionCount >= 20) {
+  document.getElementById('question-box').textContent = `🎯 My guess is... ${parsed.guess}!`;
+  setAnswerBtns(false);
+  document.querySelectorAll('.answer-btn')[0].textContent = '✅ Correct!';
+  document.querySelectorAll('.answer-btn')[1].textContent = '❌ Wrong!';
+  document.querySelectorAll('.answer-btn')[2].style.display = 'none';
+  document.querySelectorAll('.answer-btn')[0].onclick = () => endGame(true, parsed.guess);
+  document.querySelectorAll('.answer-btn')[1].onclick = () => endGame(false, parsed.guess);
+        } else {
+          document.getElementById('question-box').textContent = parsed.question;
+        }
+
+      } catch (err) {
+        document.getElementById('loading').textContent = '❌ Something went wrong!';
+        console.error(err);
+      }
+    }
+
+    async function answer(response) {
+      setAnswerBtns(true);
+      const question = document.getElementById('question-box').textContent;
+      qaHistory.push({ q: question, a: response });
+
+      const historyDiv = document.getElementById('history');
+      const item = document.createElement('div');
+      item.className = `history-item ${response.toLowerCase()}`;
+      item.textContent = `${question} → ${response}`;
+      historyDiv.appendChild(item);
+
+      await askQuestion();
+    }
+
+    function endGame(aiWon, guess) {
+      setAnswerBtns(true);
+      document.getElementById('outcome-box').style.display = 'block';
+      document.getElementById('question-box').textContent = '';
+
+      if (aiWon) {
+        document.getElementById('outcome-title').innerHTML = `🎉 AI guessed it! It was "${guess}"!`;
+        document.getElementById('outcome-text').textContent = `AI figured it out in ${questionCount} questions. Try something harder next time!`;
+      } else {
+        document.getElementById('outcome-title').innerHTML = `🏆 You win! AI couldn't guess it!`;
+        document.getElementById('outcome-text').textContent = `AI tried its best but couldn't figure out what you were thinking. Well played!`;
+      }
+
+      document.querySelectorAll('.answer-btn')[2].style.display = 'inline-block';
+    }
+
+    function setAnswerBtns(disabled) {
+      document.querySelectorAll('.answer-btn').forEach(b => b.disabled = disabled);
+    }
+  </script>
+
+</body>
+</html>
